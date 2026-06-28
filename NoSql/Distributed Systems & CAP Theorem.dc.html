@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;}body{margin:0;}</style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%">
+
+<!-- 1 — COVER -->
+<section data-label="Cover" data-speaker-notes="Welcome. Two ideas, one story. First we'll see why we move from a single machine to a cluster of machines — distributed systems and what they buy us. Then we'll confront the hard limit every distributed system runs into: the CAP theorem. The second half only makes sense because of the first." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 88px;display:flex;flex-direction:column;justify-content:space-between;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.24em;text-transform:uppercase;color:#00ED64;font-weight:500;">System design fundamentals</div>
+  <div>
+    <div style="width:84px;height:6px;background:#00ED64;border-radius:3px;margin-bottom:40px;"></div>
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:112px;font-weight:600;line-height:0.98;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Distributed systems<br>&amp; the CAP theorem</h1>
+    <p style="font-size:40px;line-height:1.3;color:#9DB4AB;font-weight:400;margin:36px 0 0;max-width:1240px;">Why we move from one machine to a cluster — and the unavoidable trade-off between consistency and availability when that cluster splits apart.</p>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#5E7A70;letter-spacing:0.04em;">Traditional vs distributed · Replication &amp; scaling · The partition · CAP</div>
+</section>
+
+<!-- DIVIDER 01 -->
+<section data-label="01 · Distributed systems" data-speaker-notes="Part one. We start with a single server, see where it breaks, and then introduce the cluster — and the four properties it gives us: replication, scalability, concurrency, and fault tolerance." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Part 01 / 02</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Distributed systems</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">The cluster</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Replication</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Scalability</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Concurrency</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Fault tolerance</span>
+  </div>
+</section>
+
+<!-- 2 — TRADITIONAL SYSTEM -->
+<section data-label="Traditional system" data-speaker-notes="Where most systems begin: a single server handling every request and holding all the data. It's simple and it works — right up until it doesn't. One machine is one point of everything: one capacity ceiling, one failure point." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Where we start</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">The traditional system</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">A <strong style="color:#06231C;">single server</strong> handles every request and stores all the data. Simple to build and reason about — but it's one machine doing everything.</p>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:30px;">
+      <div style="display:flex;gap:20px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:10px 18px;">client</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:10px 18px;">client</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:10px 18px;">client</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:34px;">↓</div>
+      <div style="width:300px;background:#04241B;border:1px solid #10402F;border-radius:16px;padding:40px;text-align:center;color:#C4D6CE;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;color:#FFFFFF;">One server</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7FA293;margin-top:14px;">app · database</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 — DRAWBACKS -->
+<section data-label="Drawbacks" data-speaker-notes="Three drawbacks force us off the single machine. Limited scaling — one box has a hard ceiling on CPU, RAM and storage. Higher risk of downtime — if that one machine dies, the whole service dies with it. And expensive maintenance — pushing one machine to its limits gets costly fast, and upgrades mean downtime." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The motivation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Drawbacks of one machine</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;margin-top:56px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:46px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#00684A;margin-bottom:20px;">Limited scaling</div>
+      <p style="font-size:31px;line-height:1.42;color:#3A524B;margin:0;">One box has a hard ceiling on CPU, RAM and storage.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:46px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#00684A;margin-bottom:20px;">Higher risk of downtime</div>
+      <p style="font-size:31px;line-height:1.42;color:#3A524B;margin:0;">If the single machine fails, the entire service goes down with it.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:46px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#00684A;margin-bottom:20px;">Expensive maintenance</div>
+      <p style="font-size:31px;line-height:1.42;color:#3A524B;margin:0;">Pushing one machine to its limits costs more and more for less.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 — THE CLUSTER -->
+<section data-label="The cluster" data-speaker-notes="The fix: spread the work across many machines that cooperate over a network. This group of computers is called a cluster. To the outside world it looks like one system, but inside, many nodes share the load and back each other up." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The idea</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Many machines, one cluster</h2>
+  <div style="display:grid;grid-template-columns:0.95fr 1.05fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">Spread the work across many machines that cooperate over a network. This group of computers is a <strong style="color:#06231C;">cluster</strong> — one system on the outside, many nodes inside.</p>
+    <div style="border:2px dashed #B7C8BF;border-radius:20px;padding:38px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:26px;text-align:center;">cluster</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;">
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 1</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 2</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 3</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 4</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 5</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:26px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">node 6</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 — FOUR BENEFITS -->
+<section data-label="What it buys" data-speaker-notes="A cluster buys four things, and the rest of part one takes each in turn. Replication keeps copies of the data on multiple nodes. Higher scalability lets you grow by adding machines. Higher concurrency means more requests served at once. And fault tolerance means the system survives a node dying." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">What a cluster buys you</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Four properties</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;gap:26px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#86C9AC;line-height:1;">01</span><div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;">Replication</div><p style="font-size:29px;line-height:1.4;color:#5A6B66;margin:10px 0 0;">copies of the data on many nodes</p></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;gap:26px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#86C9AC;line-height:1;">02</span><div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;">Higher scalability</div><p style="font-size:29px;line-height:1.4;color:#5A6B66;margin:10px 0 0;">grow by adding more machines</p></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;gap:26px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#86C9AC;line-height:1;">03</span><div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;">Higher concurrency</div><p style="font-size:29px;line-height:1.4;color:#5A6B66;margin:10px 0 0;">more requests served at once</p></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;gap:26px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#86C9AC;line-height:1;">04</span><div><div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;">Fault tolerance</div><p style="font-size:29px;line-height:1.4;color:#5A6B66;margin:10px 0 0;">survive a node failing</p></div></div>
+  </div>
+</section>
+
+<!-- 6 — REPLICATION -->
+<section data-label="Replication" data-speaker-notes="Replication means the same data is copied onto multiple nodes. A write to one node is propagated to the others so they hold the same state. This is the foundation for both fault tolerance — if one copy is lost, others remain — and for serving reads from many places. Keep this picture in mind; it's exactly the setup the CAP theorem will stress-test." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Property · 01</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Replication</h2>
+  <div style="display:grid;grid-template-columns:0.9fr 1.1fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">The same data is <strong style="color:#06231C;">copied onto multiple nodes</strong>. A write to one is propagated to the others so every copy holds the same state.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:36px;">
+      <div style="width:150px;height:150px;border-radius:50%;background:#04241B;border:2px solid #10402F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node A</div><div style="font-size:32px;color:#00ED64;font-weight:600;margin-top:6px;">X = 5</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:30px;">⇄<div style="font-size:18px;color:#9AA7A1;margin-top:4px;">sync</div></div>
+      <div style="width:150px;height:150px;border-radius:50%;background:#04241B;border:2px solid #10402F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node B</div><div style="font-size:32px;color:#00ED64;font-weight:600;margin-top:6px;">X = 5</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 — SCALING -->
+<section data-label="Scaling" data-speaker-notes="There are two ways to grow. Vertical scaling — scale up — means making one machine bigger: more CPU, RAM and storage in the same box. It's simple but hits a ceiling and a single failure point remains. Horizontal scaling — scale out — means adding more machines to the cluster. It scales far further and is the distributed-systems approach." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Property · 02</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Vertical vs horizontal scaling</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:48px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 46px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9AA7A1;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Scale up</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;color:#06231C;margin-bottom:24px;">Vertical scaling</div>
+      <div style="display:flex;align-items:flex-end;gap:20px;margin-bottom:24px;">
+        <div style="background:#E3EAE5;border-radius:10px;padding:18px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:19px;color:#5A6B66;line-height:1.5;">1 CPU<br>1 GB<br>500 GB</div>
+        <div style="color:#00684A;font-size:30px;">→</div>
+        <div style="background:#CFE0D5;border-radius:10px;padding:30px 18px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:19px;color:#06231C;line-height:1.5;">2 CPU<br>2 GB<br>1 TB</div>
+        <div style="color:#00684A;font-size:30px;">→</div>
+        <div style="background:#86C9AC;border-radius:10px;padding:44px 18px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:19px;color:#06231C;line-height:1.5;font-weight:500;">4 CPU<br>4 GB<br>2 TB</div>
+      </div>
+      <p style="font-size:28px;line-height:1.4;color:#5A6B66;margin:auto 0 0;">Make <strong style="color:#06231C;">one machine bigger</strong>. Simple — but hits a ceiling, one failure point remains.</p>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:18px;padding:44px 46px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7FA293;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Scale out</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;color:#FFFFFF;margin-bottom:24px;">Horizontal scaling</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;">
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+        <div style="background:#0C3326;border-radius:8px;padding:18px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;color:#9DBFB4;line-height:1.5;">1 CPU<br>1 GB</div>
+      </div>
+      <p style="font-size:28px;line-height:1.4;color:#9DB4AB;margin:auto 0 0;">Add <strong style="color:#FFFFFF;">more machines</strong>. Scales far further — the distributed approach.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 — CONCURRENCY -->
+<section data-label="Concurrency" data-speaker-notes="With many nodes, incoming requests can be spread across all of them instead of queuing at one server. More work happens at the same time, so throughput rises and latency under load falls. The cluster behaves like many hands instead of one." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Property · 03</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Higher concurrency</h2>
+  <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">Requests are <strong style="color:#06231C;">spread across many nodes</strong> instead of queuing at one server — more work happens at the same time.</p>
+    <div>
+      <div style="display:flex;gap:14px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#7A8B85;background:#E3EAE5;border-radius:8px;padding:9px 16px;">req</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:30px;text-align:center;margin-bottom:26px;">↓ ↓ ↓</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;">
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:28px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:24px;">node 1</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:28px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:24px;">node 2</div>
+        <div style="background:#04241B;border:1px solid #10402F;border-radius:14px;padding:28px 0;text-align:center;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:24px;">node 3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 — FAULT TOLERANCE -->
+<section data-label="Fault tolerance" data-speaker-notes="Because data is replicated across nodes, the loss of any single node doesn't take the system down. The surviving nodes still hold the data and keep serving requests. This is the single biggest reason to go distributed — no single point of failure." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Property · 04</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Fault tolerance</h2>
+  <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">Because data is replicated, losing one node <strong style="color:#06231C;">doesn't take the system down</strong>. The survivors still hold the data and keep serving. No single point of failure.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px;">
+      <div style="width:140px;height:140px;border-radius:50%;background:#04241B;border:2px solid #10402F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#7FA293;">node A</div><div style="font-size:26px;color:#00ED64;font-weight:600;margin-top:4px;">live</div></div>
+      <div style="width:140px;height:140px;border-radius:50%;background:#F0E2E0;border:2px dashed #C0392B;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#A63327;font-family:'JetBrains Mono',monospace;opacity:0.85;"><div style="font-size:21px;">node B</div><div style="font-size:26px;font-weight:600;margin-top:4px;">down ✕</div></div>
+      <div style="width:140px;height:140px;border-radius:50%;background:#04241B;border:2px solid #10402F;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#7FA293;">node C</div><div style="font-size:26px;color:#00ED64;font-weight:600;margin-top:4px;">live</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER 02 -->
+<section data-label="02 · CAP theorem" data-speaker-notes="Part two. Replication gave us copies on many nodes. But what happens when the network between those nodes breaks? That single question leads straight to the CAP theorem — the most important trade-off in distributed systems." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Part 02 / 02</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">The CAP theorem</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">The partition</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Consistency</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Availability</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Partition tolerance</span>
+  </div>
+</section>
+
+<!-- 10 — REPLICATION IN ACTION -->
+<section data-label="Nodes in sync" data-speaker-notes="Start from the happy path. Two replicated nodes both hold X equals 2. A write lands, gets propagated, and both agree. As long as the network works, replication keeps every copy in the same, most-recent state. This is consistency — every node returns the latest value." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The happy path</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">When the network works</h2>
+  <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">A write is propagated between replicas, so both nodes agree on the <strong style="color:#06231C;">most-recent value</strong>. Every read returns the latest state.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:40px;">
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node A</div><div style="font-size:38px;color:#00ED64;font-weight:600;margin-top:6px;">X = 2</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:32px;">⇄<div style="font-size:18px;color:#9AA7A1;margin-top:4px;">replicate</div></div>
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node B</div><div style="font-size:38px;color:#00ED64;font-weight:600;margin-top:6px;">X = 2</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 — THE PARTITION -->
+<section data-label="The partition" data-speaker-notes="Now the network link between the two nodes breaks. This is a partition. A new write sets X to 2 on node A, but it can't reach node B, which is still stuck at X equals 1. The two replicas now disagree, and there's no way to reconcile them while the partition lasts. This is the exact moment CAP is about." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The trouble</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">The network splits — a partition</h2>
+  <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">The link between the nodes breaks. A write sets <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">X = 2</span> on A but can't reach B, still at <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">X = 1</span>. The replicas now <strong style="color:#06231C;">disagree</strong>.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:30px;">
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node A</div><div style="font-size:38px;color:#00ED64;font-weight:600;margin-top:6px;">X = 2</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;color:#C0392B;font-family:'JetBrains Mono',monospace;font-size:46px;font-weight:600;">⨯<div style="font-size:20px;letter-spacing:0.06em;margin-top:6px;text-transform:uppercase;">partition</div></div>
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #C0392B;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node B</div><div style="font-size:38px;color:#E8B873;font-weight:600;margin-top:6px;">X = 1</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 — THE FORK -->
+<section data-label="The fork" data-speaker-notes="Mid-partition, a client asks node B for X. The system has only two honest choices, and it cannot have both. Option one: answer with the stale value X equals 1 — it stays available, but returns inconsistent data. Option two: refuse to answer — wait or error — staying consistent by not serving wrong data, but becoming unavailable. That dilemma is the whole CAP theorem in one picture." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">A request arrives at node B</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Two choices — you can't have both</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9AA7A1;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;">Answer anyway</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:600;color:#06231C;margin-bottom:8px;">Stay available</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#D98A2B;margin-bottom:24px;">returns X = 1</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:auto;">
+        <div style="display:flex;gap:14px;align-items:baseline;"><span style="color:#00684A;font-size:26px;">✓</span><p style="font-size:30px;color:#2C463E;margin:0;">Available for use</p></div>
+        <div style="display:flex;gap:14px;align-items:baseline;"><span style="color:#C0392B;font-size:26px;">✕</span><p style="font-size:30px;color:#2C463E;margin:0;"><strong style="color:#06231C;">Inconsistent</strong> data</p></div>
+      </div>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:18px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#7FA293;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;">Refuse to answer</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:600;color:#FFFFFF;margin-bottom:8px;">Stay consistent</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#E8B873;margin-bottom:24px;">wait / error</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:auto;">
+        <div style="display:flex;gap:14px;align-items:baseline;"><span style="color:#00ED64;font-size:26px;">✓</span><p style="font-size:30px;color:#DCEAE3;margin:0;"><strong style="color:#FFFFFF;">Consistent</strong> information</p></div>
+        <div style="display:flex;gap:14px;align-items:baseline;"><span style="color:#FF8A7A;font-size:26px;">✕</span><p style="font-size:30px;color:#DCEAE3;margin:0;">Unavailable for use</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 — CAP DEFINED -->
+<section data-label="C · A · P" data-speaker-notes="Now the theorem itself. CAP names three properties. Consistency: every node always returns the most recent state — all replicas agree. Availability: every node can process requests at any time — you always get an answer. Partition tolerance: the system keeps working despite a network partition. The theorem says: when a partition happens, you can guarantee at most two of these three." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Three properties</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Consistency · Availability · Partition tolerance</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:80px;font-weight:600;color:#86C9AC;line-height:1;">C</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;margin:18px 0 14px;">Consistency</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">Every node always returns the <strong style="color:#06231C;">most recent</strong> state.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:80px;font-weight:600;color:#86C9AC;line-height:1;">A</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;margin:18px 0 14px;">Availability</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">Every node can <strong style="color:#06231C;">process requests</strong> at any point in time.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 42px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:80px;font-weight:600;color:#86C9AC;line-height:1;">P</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:600;color:#06231C;margin:18px 0 14px;">Partition tolerance</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">The system keeps <strong style="color:#06231C;">working despite</strong> a network partition.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 — PICK TWO -->
+<section data-label="Pick two" data-speaker-notes="The theorem in one line: a distributed system can guarantee at most two of the three at once. Because networks fail in the real world, partition tolerance is effectively non-negotiable for a distributed system — so the real, live decision during a partition is the one along the bottom edge: consistency or availability. CA only exists when there's no partition at all." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The theorem</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Pick any two</h2>
+  <div style="display:grid;grid-template-columns:1fr 0.85fr;gap:64px;margin-top:32px;flex:1;align-items:center;">
+    <div style="position:relative;width:620px;height:500px;margin:0 auto;">
+      <svg viewBox="0 0 620 500" style="position:absolute;inset:0;width:100%;height:100%;"><polygon points="310,46 64,452 556,452" fill="none" stroke="#C3D2CB" stroke-width="2"></polygon></svg>
+      <div style="position:absolute;left:310px;top:46px;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;background:#00684A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;"><span style="font-size:46px;font-weight:600;">C</span><span style="font-size:18px;color:#BFE7D5;">consistency</span></div>
+      <div style="position:absolute;left:64px;top:452px;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;background:#00684A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;"><span style="font-size:46px;font-weight:600;">A</span><span style="font-size:18px;color:#BFE7D5;">availability</span></div>
+      <div style="position:absolute;left:556px;top:452px;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;background:#00684A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;"><span style="font-size:46px;font-weight:600;">P</span><span style="font-size:17px;color:#BFE7D5;text-align:center;line-height:1.1;">partition<br>tolerance</span></div>
+      <div style="position:absolute;left:187px;top:249px;transform:translate(-50%,-50%) rotate(-59deg);font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:#3A524B;background:#F3F5F2;padding:2px 8px;">CA</div>
+      <div style="position:absolute;left:433px;top:249px;transform:translate(-50%,-50%) rotate(59deg);font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:#3A524B;background:#F3F5F2;padding:2px 8px;">CP</div>
+      <div style="position:absolute;left:310px;top:452px;transform:translate(-50%,-50%);font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:#3A524B;background:#F3F5F2;padding:2px 8px;">AP</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <p style="font-size:34px;line-height:1.4;color:#2C463E;margin:0;">A distributed system can guarantee <strong style="color:#06231C;">at most two</strong> of the three at once.</p>
+      <div style="background:#EBF0EC;border-left:4px solid #00684A;border-radius:0 12px 12px 0;padding:26px 30px;">
+        <p style="font-size:29px;line-height:1.4;color:#2C463E;margin:0;">Networks fail, so <strong style="color:#06231C;">P is non-negotiable</strong>. The live choice during a partition is <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">C</span> or <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">A</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 — AP -->
+<section data-label="AP" data-speaker-notes="The AP system. It chooses availability and partition tolerance. During a partition, every node keeps answering — even if that means returning a stale value like X equals 1 instead of the newest X equals 2. It sacrifices consistency. The data becomes eventually consistent once the partition heals." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Choice · A + P</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Available &amp; partition tolerant</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <p style="font-size:35px;line-height:1.42;color:#2C463E;margin:0;">Every node <strong style="color:#06231C;">keeps answering</strong> through the partition — even with a stale value. Consistency is sacrificed.</p>
+      <div style="background:#EBF0EC;border-radius:12px;padding:24px 28px;">
+        <p style="font-size:29px;color:#2C463E;margin:0;line-height:1.4;">Becomes <strong style="color:#06231C;">eventually consistent</strong> once the partition heals.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px;">
+      <div style="width:150px;height:150px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#7FA293;">node A</div><div style="font-size:34px;color:#00ED64;font-weight:600;margin-top:4px;">X = 2</div></div>
+      <div style="color:#C0392B;font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:600;">⨯</div>
+      <div style="width:150px;height:150px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#7FA293;">node B</div><div style="font-size:34px;color:#E8B873;font-weight:600;margin-top:4px;">X = 1</div><div style="font-size:17px;color:#86D9B6;margin-top:4px;">still replies</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 — CP -->
+<section data-label="CP" data-speaker-notes="The CP system. It chooses consistency and partition tolerance. During a partition, rather than risk serving stale data, the lagging node refuses the request — it waits or returns an error. You never get wrong data, but you do lose availability on that side of the split until things reconnect." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Choice · C + P</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Consistent &amp; partition tolerant</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <p style="font-size:35px;line-height:1.42;color:#2C463E;margin:0;">Rather than risk stale data, the lagging node <strong style="color:#06231C;">refuses the request</strong> — it waits or errors. Availability is sacrificed.</p>
+      <div style="background:#FBE9E7;border-left:5px solid #C0392B;border-radius:0 12px 12px 0;padding:24px 28px;">
+        <p style="font-size:29px;color:#5A2620;margin:0;line-height:1.4;">You never get <strong style="color:#A63327;">wrong</strong> data — but you get <strong style="color:#A63327;">no</strong> data until reconnect.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px;">
+      <div style="width:150px;height:150px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#7FA293;">node A</div><div style="font-size:34px;color:#00ED64;font-weight:600;margin-top:4px;">X = 2</div></div>
+      <div style="color:#C0392B;font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:600;">⨯</div>
+      <div style="width:150px;height:150px;border-radius:50%;background:#1E0F0D;border:2px solid #C0392B;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:21px;color:#E0A59E;">node B</div><div style="font-size:26px;color:#FF8A7A;font-weight:600;margin-top:6px;">wait /</div><div style="font-size:26px;color:#FF8A7A;font-weight:600;">error</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 — CA -->
+<section data-label="CA" data-speaker-notes="The CA combination — consistent and available — is only possible when there is no partition at all. If the network never split, both nodes could always agree and always answer. In practice, networks do partition, so CA describes a single-node or fully-connected system rather than a real fault-tolerant distributed one. It's the corner you can't camp in." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Choice · C + A</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Consistent &amp; available</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <p style="font-size:35px;line-height:1.42;color:#2C463E;margin:0;">Both agree <em>and</em> both answer — but only when there is <strong style="color:#06231C;">no partition</strong>. Drop partition tolerance and CA is possible.</p>
+      <div style="background:#FFF3E6;border-left:5px solid #D98A2B;border-radius:0 12px 12px 0;padding:24px 28px;">
+        <p style="font-size:29px;color:#5A4322;margin:0;line-height:1.4;">Real networks <strong style="color:#B9701C;">do</strong> partition — so CA is the corner a distributed system can't camp in.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:40px;">
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node A</div><div style="font-size:38px;color:#00ED64;font-weight:600;margin-top:6px;">X = 2</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;color:#2E9E76;font-family:'JetBrains Mono',monospace;font-size:32px;">⇄<div style="font-size:18px;color:#9AA7A1;margin-top:4px;">intact</div></div>
+      <div style="width:160px;height:160px;border-radius:50%;background:#04241B;border:2px solid #2E9E76;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;"><div style="font-size:22px;color:#7FA293;">node B</div><div style="font-size:38px;color:#00ED64;font-weight:600;margin-top:6px;">X = 2</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 — WHICH TO CHOOSE -->
+<section data-label="C or A?" data-speaker-notes="So how do you choose between consistency and availability? Let the use case decide. For financial or personal information — bank balances, payments, identity — choose CP: it's better to reject a request than to show a wrong number. For a social media feed, choose AP: a slightly stale like-count is fine, and users would much rather always see something than get an error. Match the guarantee to the cost of being wrong." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The real-world call</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Consistency or availability?</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:18px;padding:48px 50px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00ED64;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:18px;">Choose CP</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#FFFFFF;margin-bottom:20px;">Financial &amp; personal data</div>
+      <p style="font-size:31px;line-height:1.45;color:#9DB4AB;margin:auto 0 0;">Bank balances, payments, identity. Better to <strong style="color:#FFFFFF;">reject</strong> a request than show a wrong number.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:48px 50px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00684A;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:18px;">Choose AP</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:600;color:#06231C;margin-bottom:20px;">Social media feeds</div>
+      <p style="font-size:31px;line-height:1.45;color:#5A6B66;margin:auto 0 0;">A slightly stale like-count is fine. Users would rather <strong style="color:#06231C;">always see something</strong> than get an error.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 — RECAP -->
+<section data-label="Recap" data-speaker-notes="The whole story on one screen. We left the single machine for a cluster, which gives replication, scalability, concurrency, and fault tolerance. Replication puts copies on many nodes — and when the network between them partitions, the CAP theorem forces a choice. Partition tolerance is a given, so the live decision is consistency versus availability: CP for data that must be correct, AP for data that must always be there. Next steps to go deeper: consensus, eventual consistency, and replication strategies." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 88px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:28px;">The whole story in one screen</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:74px;font-weight:600;line-height:1.04;letter-spacing:-0.02em;margin:0 0 48px;color:#FFFFFF;">Recap</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;flex:1;align-content:center;">
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">01</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">One machine → a <strong style="color:#FFFFFF;">cluster</strong> of cooperating nodes.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">02</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">A cluster buys replication, scaling, concurrency, fault tolerance.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">03</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">A <strong style="color:#FFFFFF;">partition</strong> forces a choice — CAP: pick two of three.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">04</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;">CP</span> for correctness · <span style="font-family:'JetBrains Mono',monospace;font-size:27px;">AP</span> for availability.</p></div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:25px;color:#5E7A70;margin-top:40px;">Go deeper → consensus · eventual consistency · replication strategies</div>
+</section>
+
+</x-import>
+</x-dc>
+</body>
+</html>

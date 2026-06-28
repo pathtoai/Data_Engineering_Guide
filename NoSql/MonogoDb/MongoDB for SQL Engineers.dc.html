@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;}body{margin:0;}</style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%">
+
+<!-- 1 — COVER -->
+<section data-label="Cover" data-speaker-notes="Welcome. This deck is built for engineers who already know relational databases. We'll map MongoDB concepts onto SQL ideas you already have, then go deeper into queries, aggregation, and schema design." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 88px;display:flex;flex-direction:column;justify-content:space-between;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.24em;text-transform:uppercase;color:#00ED64;font-weight:500;">A practical tutorial</div>
+  <div>
+    <div style="width:84px;height:6px;background:#00ED64;border-radius:3px;margin-bottom:40px;"></div>
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:118px;font-weight:600;line-height:0.98;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">MongoDB<br>for SQL engineers</h1>
+    <p style="font-size:40px;line-height:1.3;color:#9DB4AB;font-weight:400;margin:36px 0 0;max-width:1180px;">From documents and BSON to queries, aggregation, and the one schema-design decision that changes everything.</p>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#5E7A70;letter-spacing:0.04em;">Core concepts · CRUD &amp; queries · Aggregation · Schema design</div>
+</section>
+
+<!-- 2 — A DOCUMENT DATABASE -->
+<section data-label="What it is" data-speaker-notes="MongoDB is a NoSQL, document-oriented database. Instead of rows in tables, the unit of data is a document — a flexible, JSON-like record. Notice the document on the right reads like an object in your code: nested address, an array of skills, a real date." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">What it is</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">A document database</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <div>
+      <p style="font-size:33px;line-height:1.45;color:#3A524B;margin:0 0 40px;">Data is stored as <strong style="color:#06231C;">documents</strong> — flexible, JSON-like records that nest and vary in shape — not as rows in fixed tables.</p>
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div style="display:flex;align-items:baseline;gap:18px;font-size:30px;color:#2C463E;"><span style="color:#00684A;font-weight:600;">Document-based</span><span style="color:#7A8B85;font-size:26px;">the unit is a document, not a row</span></div>
+        <div style="display:flex;align-items:baseline;gap:18px;font-size:30px;color:#2C463E;"><span style="color:#00684A;font-weight:600;">Schema-flexible</span><span style="color:#7A8B85;font-size:26px;">documents needn't match</span></div>
+        <div style="display:flex;align-items:baseline;gap:18px;font-size:30px;color:#2C463E;"><span style="color:#00684A;font-weight:600;">Horizontally scalable</span><span style="color:#7A8B85;font-size:26px;">built to shard across machines</span></div>
+        <div style="display:flex;align-items:baseline;gap:18px;font-size:30px;color:#2C463E;"><span style="color:#00684A;font-weight:600;">Open source</span><span style="color:#7A8B85;font-size:26px;">managed cloud: Atlas</span></div>
+      </div>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.6;color:#C4D6CE;">
+<span style="color:#5E7A70;">// one user, one document</span><br>
+{<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span>,<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">role</span>: <span style="color:#93E3B6;">"AI/ML Manager"</span>,<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">skills</span>: [<span style="color:#93E3B6;">"Python"</span>, <span style="color:#93E3B6;">"MongoDB"</span>],<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">address</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Bangalore"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">country</span>: <span style="color:#93E3B6;">"India"</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">active</span>: <span style="color:#E8B873;">true</span><br>
+}
+    </div>
+  </div>
+</section>
+
+<!-- 3 — WHY DOCUMENTS EXIST -->
+<section data-label="Why documents" data-speaker-notes="The relational model forces you to split an object across normalized tables and stitch it back with JOINs at read time. Document databases let you store the object the way your application already thinks about it — and reshape it without a migration." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The motivation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Why documents exist</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9AA7A1;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:26px;">Relational</div>
+      <p style="font-size:34px;line-height:1.4;color:#3A524B;margin:0 0 auto;">Model data into rigid tables, then reassemble it with <strong style="color:#06231C;">JOINs</strong> every time you read.</p>
+      <p style="font-size:28px;line-height:1.4;color:#8A9690;margin:36px 0 0;">Every shape change is a migration.</p>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00ED64;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:26px;">Document</div>
+      <p style="font-size:34px;line-height:1.4;color:#DCEAE3;margin:0 0 auto;">Store the object roughly the way your <strong style="color:#FFFFFF;">application thinks</strong> about it — nested and whole.</p>
+      <p style="font-size:28px;line-height:1.4;color:#7FA293;margin:36px 0 0;">Change its shape with no migration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 — THE MENTAL MODEL -->
+<section data-label="Mental model" data-speaker-notes="Hold this one sentence in your head for the rest of the deck. A database holds collections, a collection holds documents, and a document is a set of field–value pairs. The nested diagram is the whole hierarchy." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The mental model</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Four words, nested</h2>
+  <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:46px;line-height:1.32;color:#2C463E;margin:0;font-family:'Space Grotesk',sans-serif;font-weight:400;">A <strong style="color:#00684A;font-weight:600;">database</strong> holds collections, a <strong style="color:#00684A;font-weight:600;">collection</strong> holds documents, and a <strong style="color:#00684A;font-weight:600;">document</strong> is a set of <strong style="color:#00684A;font-weight:600;">field–value</strong> pairs.</p>
+    <div style="background:#EBF0EC;border:1px solid #D5DED7;border-radius:18px;padding:30px;">
+      <div style="border:2px solid #00684A;border-radius:14px;padding:22px 24px 24px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:16px;">database</div>
+        <div style="border:2px solid #2E9E76;border-radius:12px;padding:20px 22px;background:#FFFFFF;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#2E9E76;margin-bottom:16px;">collection</div>
+          <div style="border:2px solid #6FBFA0;border-radius:10px;padding:18px 20px;background:#F4FAF7;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#3E8C6E;margin-bottom:12px;">document</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#5A6B66;line-height:1.7;">field: value<br>field: value</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 — FROM TABLES TO DOCUMENTS (mapping) -->
+<section data-label="SQL mapping" data-speaker-notes="This is the Rosetta stone for this audience. Database stays a database. A table becomes a collection, a row becomes a document, a column becomes a field. The primary key is the _id field. And the JOIN becomes either embedding the data, or a $lookup. Schemas go from enforced to optional." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The translation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">From tables to documents</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 96px;margin-top:48px;flex:1;align-content:center;">
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Database</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Database</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Primary key</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;font-family:'JetBrains Mono',monospace;">_id</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Table</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Collection</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">JOIN</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Embedding or $lookup</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Row / record</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Document</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Index</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Index</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Column</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Field</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid #DBE2DD;"><span style="width:44%;font-size:30px;color:#7A8B85;">Enforced schema</span><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">→</span><span style="font-size:30px;font-weight:600;color:#06231C;">Flexible schema</span></div>
+  </div>
+</section>
+
+<!-- DIVIDER 01 -->
+<section data-label="01 · Building blocks" data-speaker-notes="Section one. Let's define the core building blocks precisely: documents, the _id field, ObjectId, collections, databases, and the BSON storage format." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 01 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Core building blocks</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Document</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">_id &amp; ObjectId</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Collection</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Database</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">BSON</span>
+  </div>
+</section>
+
+<!-- 6 — THE DOCUMENT -->
+<section data-label="Document" data-speaker-notes="The document is the basic unit. Field–value pairs, where values can be strings, numbers, booleans, arrays, dates, or nested documents. Field order is preserved. The hard limit is 16 MB per document — for bigger blobs you use GridFS, which chunks files across documents." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 01</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">The document</h2>
+  <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <div style="display:flex;gap:22px;align-items:flex-start;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;margin-top:2px;">01</span><p style="font-size:31px;line-height:1.4;color:#3A524B;margin:0;">A set of <strong style="color:#06231C;">field–value pairs</strong>. Values can be arrays, dates, even nested documents.</p></div>
+      <div style="display:flex;gap:22px;align-items:flex-start;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;margin-top:2px;">02</span><p style="font-size:31px;line-height:1.4;color:#3A524B;margin:0;">Field <strong style="color:#06231C;">order is preserved</strong>.</p></div>
+      <div style="display:flex;gap:22px;align-items:flex-start;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;margin-top:2px;">03</span><p style="font-size:31px;line-height:1.4;color:#3A524B;margin:0;">Every document has a primary key field, <strong style="color:#06231C;font-family:'JetBrains Mono',monospace;">_id</strong>.</p></div>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:48px;text-align:center;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:130px;font-weight:600;color:#00684A;line-height:1;letter-spacing:-0.03em;">16<span style="font-size:64px;color:#06231C;"> MB</span></div>
+      <p style="font-size:29px;color:#5A6B66;margin:20px 0 0;line-height:1.4;">maximum size per document.<br>Larger blobs → <strong style="color:#06231C;">GridFS</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 — THE _id FIELD -->
+<section data-label="_id field" data-speaker-notes="Every document must have a unique _id within its collection. If you don't supply one, MongoDB generates an ObjectId automatically. You can also set _id yourself to any unique value — an email, a UUID, an integer key from your old system." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 02</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">The <span style="font-family:'JetBrains Mono',monospace;font-weight:500;">_id</span> field</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:56px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:40px;">
+      <p style="font-size:36px;line-height:1.4;color:#2C463E;margin:0;">Every document <strong style="color:#06231C;">must</strong> carry a unique <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">_id</span> within its collection.</p>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div style="display:flex;align-items:baseline;gap:18px;"><span style="color:#00684A;font-weight:600;font-size:30px;">Omit it</span><span style="font-size:28px;color:#7A8B85;">→ MongoDB generates an ObjectId</span></div>
+        <div style="display:flex;align-items:baseline;gap:18px;"><span style="color:#00684A;font-weight:600;font-size:30px;">Supply it</span><span style="font-size:28px;color:#7A8B85;">→ any unique value: email, UUID…</span></div>
+      </div>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:36px 40px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.7;color:#C4D6CE;">
+<span style="color:#5E7A70;">// auto-generated</span><br>
+<span style="color:#9DBFB4;">_id</span>: <span style="color:#00ED64;">ObjectId</span>(<span style="color:#93E3B6;">"65f1a2b3c4…"</span>)<br><br>
+<span style="color:#5E7A70;">// or your own key</span><br>
+<span style="color:#9DBFB4;">_id</span>: <span style="color:#93E3B6;">"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8eeffde6e7fde6ceefede3eba0e7e1">[email&#160;protected]</a>"</span>
+    </div>
+  </div>
+</section>
+
+<!-- 8 — OBJECTID ANATOMY -->
+<section data-label="ObjectId" data-speaker-notes="An ObjectId is a 12-byte value, and it's roughly sortable by creation time. Four bytes are a timestamp, five are a random value unique to the machine and process, and three are an incrementing counter. Because the timestamp comes first, sorting by _id approximately sorts by insertion order — a free feature." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 02</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Anatomy of an ObjectId</h2>
+  <p style="font-size:33px;color:#5A6B66;margin:24px 0 0;">A 12-byte value, roughly sortable by creation time.</p>
+  <div style="display:flex;gap:14px;margin-top:48px;">
+    <div style="flex:4;background:#00684A;border-radius:14px 0 0 14px;padding:34px 30px;color:#FFFFFF;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:26px;opacity:0.85;">4 bytes</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:10px;">Timestamp</div>
+      <div style="font-size:24px;opacity:0.8;margin-top:10px;line-height:1.35;">seconds since the Unix epoch</div>
+    </div>
+    <div style="flex:5;background:#2E9E76;padding:34px 30px;color:#FFFFFF;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:26px;opacity:0.85;">5 bytes</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:10px;">Random value</div>
+      <div style="font-size:24px;opacity:0.85;margin-top:10px;line-height:1.35;">unique to machine / process</div>
+    </div>
+    <div style="flex:3;background:#86D9B6;border-radius:0 14px 14px 0;padding:34px 30px;color:#06231C;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:26px;opacity:0.7;">3 bytes</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:10px;">Counter</div>
+      <div style="font-size:24px;opacity:0.8;margin-top:10px;line-height:1.35;">incrementing</div>
+    </div>
+  </div>
+  <div style="margin-top:auto;background:#EBF0EC;border-left:4px solid #00684A;border-radius:0 12px 12px 0;padding:26px 32px;">
+    <p style="font-size:30px;line-height:1.4;color:#2C463E;margin:0;">Timestamp comes first → sorting by <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">_id</span> approximately sorts by insertion order. A free feature.</p>
+  </div>
+</section>
+
+<!-- 9 — COLLECTIONS -->
+<section data-label="Collection" data-speaker-notes="A collection is a group of documents — the rough equivalent of a table. But there's no enforced schema by default: documents in one collection can differ in structure. Collections are created lazily, on the first insert. When you want guarantees, you can opt into JSON-Schema validation at write time." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 03</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Collections</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <p style="font-size:34px;line-height:1.4;color:#2C463E;margin:0;">A group of documents — roughly a <strong style="color:#06231C;">table</strong>. But it behaves differently:</p>
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div style="display:flex;gap:18px;"><span style="color:#00684A;font-size:30px;">·</span><p style="font-size:30px;line-height:1.38;color:#3A524B;margin:0;"><strong style="color:#06231C;">No enforced schema</strong> by default — shapes can differ.</p></div>
+        <div style="display:flex;gap:18px;"><span style="color:#00684A;font-size:30px;">·</span><p style="font-size:30px;line-height:1.38;color:#3A524B;margin:0;">Created <strong style="color:#06231C;">lazily</strong> on first insert.</p></div>
+        <div style="display:flex;gap:18px;"><span style="color:#00684A;font-size:30px;">·</span><p style="font-size:30px;line-height:1.38;color:#3A524B;margin:0;">Opt into <strong style="color:#06231C;">schema validation</strong> when you want it.</p></div>
+      </div>
+    </div>
+    <div style="background:#EBF0EC;border:1px dashed #B7C8BF;border-radius:18px;padding:30px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:20px;">users  <span style="color:#9AA7A1;">(collection)</span></div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#FFFFFF;border:1px solid #DCE3DE;border-radius:10px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:24px;color:#5A6B66;">{ name, role, skills[] }</div>
+        <div style="background:#FFFFFF;border:1px solid #DCE3DE;border-radius:10px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:24px;color:#5A6B66;">{ name, age, active }</div>
+        <div style="background:#FFFFFF;border:1px solid #DCE3DE;border-radius:10px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:24px;color:#5A6B66;">{ name, email, address{} }</div>
+      </div>
+      <p style="font-size:24px;color:#8A9690;margin:20px 0 0;text-align:center;">same collection · different shapes</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 — DATABASES -->
+<section data-label="Database" data-speaker-notes="A database is a container for collections. One server or cluster can host many databases, each with its own collections, users, and permissions. Three names are reserved by the system: admin, local, and config." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 04</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Databases</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:56px;flex:1;align-items:center;">
+    <p style="font-size:36px;line-height:1.42;color:#2C463E;margin:0;">A container for collections. One cluster hosts <strong style="color:#06231C;">many databases</strong> — each with its own collections, users, and permissions.</p>
+    <div>
+      <div style="background:#04241B;border-radius:14px;padding:24px 28px;color:#C4D6CE;font-family:'JetBrains Mono',monospace;font-size:25px;">cluster<br>
+        <span style="color:#86D9B6;">&nbsp;├─ shop</span>  <span style="color:#5E7A70;">users · orders</span><br>
+        <span style="color:#86D9B6;">&nbsp;├─ blog</span>  <span style="color:#5E7A70;">posts · authors</span><br>
+        <span style="color:#86D9B6;">&nbsp;└─ analytics</span>  <span style="color:#5E7A70;">events</span>
+      </div>
+      <div style="margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span style="font-size:25px;color:#7A8B85;">Reserved:</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#06231C;background:#E3EAE5;border-radius:8px;padding:8px 16px;">admin</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#06231C;background:#E3EAE5;border-radius:8px;padding:8px 16px;">local</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#06231C;background:#E3EAE5;border-radius:8px;padding:8px 16px;">config</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 — BSON -->
+<section data-label="BSON" data-speaker-notes="You write JSON-looking data, but MongoDB stores it as BSON — Binary JSON. The flow: your app sends JSON-like data, the driver encodes it to BSON, MongoDB stores and indexes BSON, and results come back decoded into your language's native objects." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 05</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">BSON, the storage format</h2>
+  <p style="font-size:33px;color:#5A6B66;margin:24px 0 0;max-width:1300px;line-height:1.4;">You write JSON-looking data; MongoDB stores <strong style="color:#06231C;">Binary JSON</strong>. The round trip is invisible:</p>
+  <div style="display:flex;align-items:stretch;gap:0;margin-top:auto;margin-bottom:auto;">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:14px;padding:32px 28px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:12px;">your app</div>
+      <div style="font-size:29px;color:#2C463E;font-weight:500;">JSON-like data</div>
+    </div>
+    <div style="display:flex;align-items:center;padding:0 20px;font-family:'JetBrains Mono',monospace;color:#00684A;font-size:34px;">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:14px;padding:32px 28px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:12px;">driver</div>
+      <div style="font-size:29px;color:#2C463E;font-weight:500;">encode → BSON</div>
+    </div>
+    <div style="display:flex;align-items:center;padding:0 20px;font-family:'JetBrains Mono',monospace;color:#00684A;font-size:34px;">→</div>
+    <div style="flex:1;background:#04241B;border-radius:14px;padding:32px 28px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00ED64;margin-bottom:12px;">MongoDB</div>
+      <div style="font-size:29px;color:#DCEAE3;font-weight:500;">store &amp; index BSON</div>
+    </div>
+    <div style="display:flex;align-items:center;padding:0 20px;font-family:'JetBrains Mono',monospace;color:#00684A;font-size:34px;">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:14px;padding:32px 28px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#00684A;margin-bottom:12px;">results</div>
+      <div style="font-size:29px;color:#2C463E;font-weight:500;">native objects</div>
+    </div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:25px;color:#7A8B85;margin-top:auto;">Storage engine under the hood: <span style="color:#00684A;">WiredTiger</span> — compression &amp; document-level concurrency.</div>
+</section>
+
+<!-- 12 — WHY BSON -->
+<section data-label="Why BSON" data-speaker-notes="Why binary, not plain JSON? Three reasons. Richer types — BSON adds proper Date, ObjectId, Decimal128, and distinct 32- and 64-bit integers. Speed — binary fields are length-prefixed, so the engine can skip a field without parsing it. And lossless numbers — real integers and high-precision decimals instead of JSON's single floating-point type." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Building block · 05</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Why BSON, not JSON</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;margin-top:56px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 40px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:#00684A;margin-bottom:18px;">Richer types</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">Proper <span style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#06231C;">Date</span>, <span style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#06231C;">ObjectId</span>, <span style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#06231C;">Decimal128</span>, and real 32- &amp; 64-bit integers.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 40px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:#00684A;margin-bottom:18px;">Speed</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">Fields are <strong style="color:#06231C;">length-prefixed</strong>, so the engine skips a field without parsing it.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:44px 40px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:#00684A;margin-bottom:18px;">Lossless numbers</div>
+      <p style="font-size:30px;line-height:1.42;color:#3A524B;margin:0;">Real integers and high-precision decimals — not JSON's single float.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER 02 -->
+<section data-label="02 · CRUD" data-speaker-notes="Section two: CRUD and queries. Create, read, update, delete — plus the query operators that do the real filtering work. The good news for this room: the method names mirror what you already do in SQL." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 02 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">CRUD &amp; queries</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Create</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Read</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Update</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Delete</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Operators</span>
+  </div>
+</section>
+
+<!-- 13 — CREATE -->
+<section data-label="Create" data-speaker-notes="Create with insertOne for a single document or insertMany for a batch. The collection is created automatically on the first insert — no DDL, no CREATE TABLE." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Create</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Creating documents</h2>
+  <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:34px;line-height:1.45;color:#2C463E;margin:0;">No <span style="font-family:'JetBrains Mono',monospace;color:#00684A;">CREATE TABLE</span>. The collection appears on the <strong style="color:#06231C;">first insert</strong>.</p>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.65;color:#C4D6CE;">
+<span style="color:#5E7A70;">// one document</span><br>
+<span style="color:#00ED64;">db.users.insertOne</span>({ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span>, <span style="color:#9DBFB4;">age</span>: <span style="color:#E8B873;">32</span> })<br><br>
+<span style="color:#5E7A70;">// a batch</span><br>
+<span style="color:#00ED64;">db.users.insertMany</span>([<br>
+&nbsp;&nbsp;{ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Priya"</span>, <span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Pune"</span> },<br>
+&nbsp;&nbsp;{ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Rahul"</span>, <span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Delhi"</span> }<br>
+])
+    </div>
+  </div>
+</section>
+
+<!-- 14 — READ -->
+<section data-label="Read" data-speaker-notes="Read with find for many or findOne for the first match. A projection chooses which fields come back — 1 to include, 0 to exclude. And you chain sort, limit, and skip for ordering and pagination, just like ORDER BY, LIMIT, OFFSET." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Read</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Reading documents</h2>
+  <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.7;color:#C4D6CE;">
+<span style="color:#00ED64;">db.users.find</span>({ <span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Pune"</span> })<br>
+<span style="color:#00ED64;">db.users.findOne</span>({ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span> })<br><br>
+<span style="color:#5E7A70;">// projection: 1 keep · 0 drop</span><br>
+<span style="color:#00ED64;">db.users.find</span>({}, { <span style="color:#9DBFB4;">name</span>:<span style="color:#E8B873;">1</span>, <span style="color:#9DBFB4;">_id</span>:<span style="color:#E8B873;">0</span> })<br><br>
+<span style="color:#5E7A70;">// pagination</span><br>
+<span style="color:#00ED64;">.sort</span>({ <span style="color:#9DBFB4;">age</span>:<span style="color:#E8B873;">-1</span> })<span style="color:#00ED64;">.limit</span>(<span style="color:#E8B873;">5</span>)<span style="color:#00ED64;">.skip</span>(<span style="color:#E8B873;">0</span>)
+    </div>
+    <div style="display:flex;flex-direction:column;gap:26px;">
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">find / findOne</div><div style="font-size:27px;color:#5A6B66;margin-top:6px;">many, or the first match</div></div>
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">projection</div><div style="font-size:27px;color:#5A6B66;margin-top:6px;">choose the fields returned</div></div>
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:26px;">sort · limit · skip</div><div style="font-size:27px;color:#5A6B66;margin-top:6px;">order and paginate</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 — QUERY OPERATORS -->
+<section data-label="Operators" data-speaker-notes="Query operators are the workhorses of filtering. Comparison: $eq, $ne, $gt, $gte, $lt, $lte. Membership: $in, $nin. Existence and pattern: $exists, $regex. They go inside the field's value object — age greater-than-30 is age colon, open brace, $gt colon 30." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Read</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Query operators</h2>
+  <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:60px;margin-top:48px;flex:1;align-items:center;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;">
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$gt · $gte</span><span style="font-size:25px;color:#7A8B85;">greater than</span></div>
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$in · $nin</span><span style="font-size:25px;color:#7A8B85;">in / not in a list</span></div>
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$lt · $lte</span><span style="font-size:25px;color:#7A8B85;">less than</span></div>
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$exists</span><span style="font-size:25px;color:#7A8B85;">field present</span></div>
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$eq · $ne</span><span style="font-size:25px;color:#7A8B85;">equals / not</span></div>
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #DBE2DD;padding:14px 0;"><span style="font-family:'JetBrains Mono',monospace;font-size:27px;color:#00684A;">$regex</span><span style="font-size:25px;color:#7A8B85;">pattern match</span></div>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:32px 34px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.7;color:#C4D6CE;">
+<span style="color:#5E7A70;">// age 18–40</span><br>
+{ <span style="color:#9DBFB4;">age</span>: {<br>&nbsp;&nbsp;<span style="color:#00ED64;">$gte</span>: <span style="color:#E8B873;">18</span>,<br>&nbsp;&nbsp;<span style="color:#00ED64;">$lte</span>: <span style="color:#E8B873;">40</span><br>} }
+    </div>
+  </div>
+</section>
+
+<!-- 16 — LOGICAL & NESTED -->
+<section data-label="Logical & nested" data-speaker-notes="Combine conditions with $and and $or. Reach into nested documents with dotted paths — address.city. And querying an array field by a plain value matches when the array contains that value: skills equals Python matches any user whose skills array includes Python." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Read</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Logical and nested queries</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:30px;">
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">$and · $or</div><p style="font-size:29px;color:#5A6B66;margin:8px 0 0;line-height:1.4;">combine multiple conditions</p></div>
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">"address.city"</div><p style="font-size:29px;color:#5A6B66;margin:8px 0 0;line-height:1.4;">dotted path reaches into nested docs</p></div>
+      <div><div style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">{ skills: "Python" }</div><p style="font-size:29px;color:#5A6B66;margin:8px 0 0;line-height:1.4;">matches when the array contains the value</p></div>
+    </div>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.7;color:#C4D6CE;">
+<span style="color:#00ED64;">db.users.find</span>({ <span style="color:#00ED64;">$or</span>: [<br>
+&nbsp;&nbsp;{ <span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Pune"</span> },<br>
+&nbsp;&nbsp;{ <span style="color:#9DBFB4;">role</span>: <span style="color:#93E3B6;">"Engineer"</span> }<br>
+] })<br><br>
+<span style="color:#00ED64;">db.users.find</span>({<br>
+&nbsp;&nbsp;<span style="color:#93E3B6;">"address.city"</span>: <span style="color:#93E3B6;">"Bangalore"</span><br>
+})
+    </div>
+  </div>
+</section>
+
+<!-- 17 — UPDATE -->
+<section data-label="Update" data-speaker-notes="Update with updateOne or updateMany. The critical detail: always use an update operator like $set. Without one, you replace the entire document with whatever you pass. $inc increments numbers; $push, $pull, and $addToSet manage arrays; and the upsert option inserts when no match exists." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Update</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Updating documents</h2>
+  <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:60px;margin-top:46px;flex:1;align-items:center;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:32px 36px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.62;color:#C4D6CE;">
+<span style="color:#00ED64;">db.users.updateOne</span>(<br>
+&nbsp;&nbsp;{ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span> },<br>
+&nbsp;&nbsp;{ <span style="color:#00ED64;">$set</span>: { <span style="color:#9DBFB4;">city</span>: <span style="color:#93E3B6;">"Hyderabad"</span> } }<br>
+)<br><br>
+<span style="color:#00ED64;">$inc</span> · <span style="color:#00ED64;">$push</span> · <span style="color:#00ED64;">$pull</span> · <span style="color:#00ED64;">$addToSet</span><br>
+<span style="color:#5E7A70;">{ upsert: true } → insert if missing</span>
+    </div>
+    <div style="background:#FFF3E6;border:1px solid #F0D2A8;border-left:5px solid #D98A2B;border-radius:0 14px 14px 0;padding:32px 34px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#B9701C;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">Watch out</div>
+      <p style="font-size:30px;line-height:1.4;color:#5A4322;margin:0;">Without <span style="font-family:'JetBrains Mono',monospace;color:#B9701C;">$set</span>, an update <strong>replaces the whole document</strong>. Almost always use <span style="font-family:'JetBrains Mono',monospace;color:#B9701C;">$set</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 — DELETE -->
+<section data-label="Delete" data-speaker-notes="Delete with deleteOne for the first match or deleteMany for all matches. The footgun: deleteMany with an empty filter empties the entire collection. Treat an empty filter with the same care you'd treat DELETE without a WHERE clause." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">CRUD · Delete</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Deleting documents</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:52px;flex:1;align-items:center;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.8;color:#C4D6CE;">
+<span style="color:#00ED64;">db.users.deleteOne</span>({ <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Rahul"</span> })<br>
+<span style="color:#00ED64;">db.users.deleteMany</span>({ <span style="color:#9DBFB4;">active</span>: <span style="color:#E8B873;">false</span> })<br><br>
+<span style="color:#5E7A70;">db.users.deleteMany({})  // ⚠ empties</span>
+    </div>
+    <div style="background:#FBE9E7;border:1px solid #F0BDB5;border-left:5px solid #C0392B;border-radius:0 14px 14px 0;padding:32px 34px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#A63327;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">Danger</div>
+      <p style="font-size:30px;line-height:1.4;color:#5A2620;margin:0;">An <strong>empty filter</strong> matches everything — same care as <span style="font-family:'JetBrains Mono',monospace;color:#A63327;">DELETE</span> with no <span style="font-family:'JetBrains Mono',monospace;color:#A63327;">WHERE</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER 03 -->
+<section data-label="03 · Performance" data-speaker-notes="Section three is short but high-leverage: indexes. The single biggest lever you have on query performance." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 03 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Performance</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Indexes</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Compound order</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">explain()</span>
+  </div>
+</section>
+
+<!-- 19 — INDEXES -->
+<section data-label="Indexes" data-speaker-notes="Without an index, a query scans every document — a collection scan. An index lets MongoDB jump straight to matches. Same idea as a SQL index. createIndex builds them; pass unique to enforce uniqueness; and explain executionStats tells you whether a query actually used one." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Performance</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Indexes</h2>
+  <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:60px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:34px;line-height:1.45;color:#2C463E;margin:0;">No index → a <strong style="color:#06231C;">collection scan</strong> reads every document. An index lets MongoDB <strong style="color:#06231C;">jump straight</strong> to matches.</p>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:32px 36px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.7;color:#C4D6CE;">
+<span style="color:#00ED64;">db.users.createIndex</span>({ <span style="color:#9DBFB4;">city</span>: <span style="color:#E8B873;">1</span> })<br>
+<span style="color:#00ED64;">db.users.createIndex</span>({ <span style="color:#9DBFB4;">city</span>:<span style="color:#E8B873;">1</span>, <span style="color:#9DBFB4;">age</span>:<span style="color:#E8B873;">-1</span> })  <span style="color:#5E7A70;">// compound</span><br>
+<span style="color:#00ED64;">db.users.createIndex</span>({ <span style="color:#9DBFB4;">email</span>:<span style="color:#E8B873;">1</span> }, { <span style="color:#9DBFB4;">unique</span>:<span style="color:#E8B873;">true</span> })<br><br>
+<span style="color:#00ED64;">.find</span>({ <span style="color:#9DBFB4;">city</span>:<span style="color:#93E3B6;">"Pune"</span> })<span style="color:#00ED64;">.explain</span>(<span style="color:#93E3B6;">"executionStats"</span>)
+    </div>
+  </div>
+</section>
+
+<!-- 20 — INDEXING RULES -->
+<section data-label="Index rules" data-speaker-notes="Four rules of thumb. Index the fields you filter and sort on. _id is always indexed for free. In a compound index, field order matters — it can serve queries on a left-prefix of its fields. And indexes speed reads but cost writes and memory, so don't index everything." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Performance</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Indexing rules of thumb</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:38px 42px;display:flex;gap:24px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:600;color:#86C9AC;line-height:1;">01</span><p style="font-size:31px;line-height:1.4;color:#2C463E;margin:0;">Index the fields you <strong style="color:#06231C;">filter and sort</strong> on.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:38px 42px;display:flex;gap:24px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:600;color:#86C9AC;line-height:1;">02</span><p style="font-size:31px;line-height:1.4;color:#2C463E;margin:0;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;">_id</span> is <strong style="color:#06231C;">always indexed</strong> for you.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:38px 42px;display:flex;gap:24px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:600;color:#86C9AC;line-height:1;">03</span><p style="font-size:31px;line-height:1.4;color:#2C463E;margin:0;">Compound index <strong style="color:#06231C;">order matters</strong> — serves a left-prefix of its fields.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:38px 42px;display:flex;gap:24px;align-items:flex-start;"><span style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:600;color:#86C9AC;line-height:1;">04</span><p style="font-size:31px;line-height:1.4;color:#2C463E;margin:0;">Faster reads, costlier writes &amp; memory — <strong style="color:#06231C;">don't index everything</strong>.</p></div>
+  </div>
+</section>
+
+<!-- DIVIDER 04 -->
+<section data-label="04 · Aggregation" data-speaker-notes="Section four: the aggregation pipeline. This is where MongoDB does grouping, computing, and reshaping — the equivalent of GROUP BY, computed columns, and JOINs, expressed as a pipeline of stages." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 04 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">The aggregation pipeline</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Stages</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">$group</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">$lookup</span>
+  </div>
+</section>
+
+<!-- 21 — PIPELINE CONCEPT -->
+<section data-label="Pipeline" data-speaker-notes="For anything beyond a simple find — grouping, computing, reshaping — documents flow through a series of stages. Each stage transforms the stream and passes results to the next, conceptually like Unix pipes. Here: match completed orders, group by customer summing totals, keep big spenders, sort, take the top ten." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Aggregation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Documents flow through stages</h2>
+  <p style="font-size:32px;color:#5A6B66;margin:24px 0 0;max-width:1300px;line-height:1.4;">Each stage transforms the stream and passes it on — conceptually like Unix pipes.</p>
+  <div style="display:flex;align-items:stretch;gap:0;margin:auto 0;flex-wrap:nowrap;">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:12px;padding:26px 16px;text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00684A;font-weight:500;">$match</div><div style="font-size:24px;color:#8A9690;margin-top:8px;">completed</div></div>
+    <div style="display:flex;align-items:center;padding:0 14px;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:30px;">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:12px;padding:26px 16px;text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00684A;font-weight:500;">$group</div><div style="font-size:24px;color:#8A9690;margin-top:8px;">sum / customer</div></div>
+    <div style="display:flex;align-items:center;padding:0 14px;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:30px;">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:12px;padding:26px 16px;text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00684A;font-weight:500;">$match</div><div style="font-size:24px;color:#8A9690;margin-top:8px;">spent &gt; 1000</div></div>
+    <div style="display:flex;align-items:center;padding:0 14px;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:30px;">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E0E6E1;border-radius:12px;padding:26px 16px;text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00684A;font-weight:500;">$sort</div><div style="font-size:24px;color:#8A9690;margin-top:8px;">by spend</div></div>
+    <div style="display:flex;align-items:center;padding:0 14px;color:#00684A;font-family:'JetBrains Mono',monospace;font-size:30px;">→</div>
+    <div style="flex:1;background:#04241B;border-radius:12px;padding:26px 16px;text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:#00ED64;font-weight:500;">$limit</div><div style="font-size:24px;color:#7FA293;margin-top:8px;">top 10</div></div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:25px;color:#7A8B85;margin-top:auto;">db.orders.<span style="color:#00684A;">aggregate</span>([ … stages … ])</div>
+</section>
+
+<!-- 22 — PIPELINE STAGES -->
+<section data-label="Stages" data-speaker-notes="The stages you'll use constantly. $match filters, like find. $group aggregates with $sum, $avg, $max, $min. $project reshapes — include, exclude, or compute fields. $sort orders. $limit and $skip paginate. $unwind splits an array into one document per element. And $lookup is the join." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Aggregation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Pipeline stages</h2>
+  <div style="display:flex;flex-direction:column;margin-top:46px;flex:1;justify-content:center;">
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$match</span><span style="font-size:30px;color:#3A524B;">filters documents — like <span style="font-family:'JetBrains Mono',monospace;font-size:26px;">find</span></span></div>
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$group</span><span style="font-size:30px;color:#3A524B;">aggregates — <span style="font-family:'JetBrains Mono',monospace;font-size:26px;">$sum $avg $max $min</span></span></div>
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$project</span><span style="font-size:30px;color:#3A524B;">reshapes — include / exclude / compute fields</span></div>
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$sort · $limit</span><span style="font-size:30px;color:#3A524B;">order and paginate the stream</span></div>
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$unwind</span><span style="font-size:30px;color:#3A524B;">splits an array into one document per element</span></div>
+    <div style="display:flex;align-items:baseline;gap:30px;padding:18px 0;border-bottom:1px solid #DBE2DD;"><span style="font-family:'JetBrains Mono',monospace;font-size:30px;color:#00684A;width:220px;">$lookup</span><span style="font-size:30px;color:#3A524B;">joins another collection — MongoDB's JOIN</span></div>
+  </div>
+</section>
+
+<!-- 23 — $lookup -->
+<section data-label="$lookup" data-speaker-notes="$lookup is the JOIN. You name the collection to pull from, the local field, the matching foreign field, and the array field to put results in. Here we pull each order's customer from the users collection into a customer array. Reach for it when you've referenced rather than embedded." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Aggregation</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Joins with <span style="font-family:'JetBrains Mono',monospace;font-weight:500;">$lookup</span></h2>
+  <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:60px;margin-top:52px;flex:1;align-items:center;">
+    <p style="font-size:34px;line-height:1.45;color:#2C463E;margin:0;">MongoDB's <strong style="color:#06231C;">JOIN</strong> — pull related documents from another collection at read time.</p>
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.65;color:#C4D6CE;">
+<span style="color:#00ED64;">db.orders.aggregate</span>([{<br>
+&nbsp;&nbsp;<span style="color:#00ED64;">$lookup</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">from</span>: <span style="color:#93E3B6;">"users"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">localField</span>: <span style="color:#93E3B6;">"customerId"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">foreignField</span>: <span style="color:#93E3B6;">"_id"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#9DBFB4;">as</span>: <span style="color:#93E3B6;">"customer"</span><br>
+&nbsp;&nbsp;}<br>
+}])
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER 05 -->
+<section data-label="05 · Schema design" data-speaker-notes="Section five is the most important judgment call in MongoDB: schema design. With no JOINs at the core, the big decision is embed or reference. Get this right and everything else gets easier." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 05 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Schema design</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Embed</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Reference</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Query patterns</span>
+  </div>
+</section>
+
+<!-- 24 — EMBED OR REFERENCE -->
+<section data-label="Embed or reference" data-speaker-notes="With no JOINs at the core, the big modeling decision is embed or reference. Embed nests related data inside the parent document. Reference stores an id pointing to another document, which you join with $lookup. The next two slides take each in turn." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">The decision</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Embed or reference</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#04241B;border-radius:18px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:600;color:#00ED64;margin-bottom:20px;">Embed</div>
+      <p style="font-size:32px;line-height:1.42;color:#DCEAE3;margin:0;">Nest the related data <strong style="color:#FFFFFF;">inside</strong> the document. One read gets everything.</p>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:18px;padding:46px 48px;display:flex;flex-direction:column;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:600;color:#00684A;margin-bottom:20px;">Reference</div>
+      <p style="font-size:32px;line-height:1.42;color:#3A524B;margin:0;">Store an <strong style="color:#06231C;">id</strong> pointing elsewhere. Join at read time with <span style="font-family:'JetBrains Mono',monospace;font-size:28px;color:#00684A;">$lookup</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 — EMBEDDING -->
+<section data-label="Embedding" data-speaker-notes="Embed when the related data is owned by the parent, read together, and bounded in size. The orders live right inside the user document, so one read returns the whole picture — fast and simple." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Schema · Option A</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Embedding</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.62;color:#C4D6CE;">
+{ <span style="color:#9DBFB4;">_id</span>: <span style="color:#E8B873;">1</span>, <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span>,<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">orders</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span style="color:#9DBFB4;">product</span>: <span style="color:#93E3B6;">"Laptop"</span>, <span style="color:#9DBFB4;">price</span>: <span style="color:#E8B873;">80000</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span style="color:#9DBFB4;">product</span>: <span style="color:#93E3B6;">"Mouse"</span>, <span style="color:#9DBFB4;">price</span>: <span style="color:#E8B873;">1200</span> }<br>
+&nbsp;&nbsp;]<br>
+}
+    </div>
+    <div>
+      <p style="font-size:30px;color:#7A8B85;margin:0 0 18px;letter-spacing:0.04em;">GOOD WHEN THE DATA IS…</p>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;"><strong style="color:#06231C;">owned by</strong> the parent</p></div>
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;"><strong style="color:#06231C;">read together</strong></p></div>
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;"><strong style="color:#06231C;">bounded</strong> in size</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 — REFERENCING -->
+<section data-label="Referencing" data-speaker-notes="Reference when the related data is large, shared across many parents, or grows unboundedly. Users and orders live in separate collections, linked by userId — you join them when you need to with $lookup. This is closest to what you already do in SQL." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Schema · Option B</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">Referencing</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:52px;flex:1;align-items:center;">
+    <div style="background:#04241B;border:1px solid #10402F;border-radius:16px;padding:34px 38px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.62;color:#C4D6CE;">
+<span style="color:#5E7A70;">// users</span><br>
+{ <span style="color:#9DBFB4;">_id</span>: <span style="color:#E8B873;">1</span>, <span style="color:#9DBFB4;">name</span>: <span style="color:#93E3B6;">"Ashish"</span> }<br><br>
+<span style="color:#5E7A70;">// orders</span><br>
+{ <span style="color:#9DBFB4;">_id</span>: <span style="color:#E8B873;">101</span>, <span style="color:#9DBFB4;">userId</span>: <span style="color:#E8B873;">1</span>,<br>
+&nbsp;&nbsp;<span style="color:#9DBFB4;">product</span>: <span style="color:#93E3B6;">"Laptop"</span> }
+    </div>
+    <div>
+      <p style="font-size:30px;color:#7A8B85;margin:0 0 18px;letter-spacing:0.04em;">GOOD WHEN THE DATA IS…</p>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;"><strong style="color:#06231C;">large</strong></p></div>
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;"><strong style="color:#06231C;">shared</strong> across many parents</p></div>
+        <div style="display:flex;gap:16px;align-items:baseline;"><span style="color:#00684A;font-size:28px;">·</span><p style="font-size:31px;color:#2C463E;margin:0;line-height:1.35;">grows <strong style="color:#06231C;">unboundedly</strong></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 — GUIDING PRINCIPLE -->
+<section data-label="Guiding principle" data-speaker-notes="If you remember one sentence about schema design, make it this: data that is accessed together should be stored together. Model around your query patterns, not around a normalized entity diagram. That is the single biggest mental shift coming from SQL." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 88px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:36px;">The guiding principle</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:82px;font-weight:600;line-height:1.12;letter-spacing:-0.02em;margin:0;color:#FFFFFF;max-width:1500px;">Data that is accessed together should be <span style="color:#00ED64;">stored together</span>.</h2>
+  <p style="font-size:38px;line-height:1.4;color:#9DB4AB;margin:44px 0 0;max-width:1300px;">Model around your <strong style="color:#FFFFFF;">query patterns</strong>, not a normalized entity diagram — the biggest shift coming from SQL.</p>
+</section>
+
+<!-- DIVIDER 06 -->
+<section data-label="06 · Choosing" data-speaker-notes="Final section: choosing the right tool. MongoDB isn't always the answer, and knowing when to reach for it — and when not to — is part of using it well." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 92px;display:flex;flex-direction:column;justify-content:center;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.22em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:30px;">Section 06 / 06</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:108px;font-weight:600;line-height:1.0;letter-spacing:-0.03em;margin:0;color:#FFFFFF;">Choosing the right tool</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:48px;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Reach for MongoDB</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#9DB4AB;border:1px solid #1E4A3C;border-radius:999px;padding:12px 26px;">Prefer relational</span>
+  </div>
+</section>
+
+<!-- 28 — WHEN TO USE MONGODB -->
+<section data-label="Reach for MongoDB" data-speaker-notes="Reach for MongoDB when your data is naturally hierarchical or document-shaped — profiles, catalogs, content, events. When your schema evolves frequently and you don't want a migration for every change. When you need to scale horizontally across machines. And when you're prototyping fast and the data model isn't settled yet." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Choosing</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">When to reach for MongoDB</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:52px;flex:1;align-items:stretch;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:32px;line-height:1.4;color:#2C463E;margin:0;">Data is naturally <strong style="color:#06231C;">hierarchical</strong> — profiles, catalogs, content, events.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:32px;line-height:1.4;color:#2C463E;margin:0;">Schema <strong style="color:#06231C;">evolves often</strong> — you don't want a migration each time.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:32px;line-height:1.4;color:#2C463E;margin:0;">You need to <strong style="color:#06231C;">scale horizontally</strong> across many machines.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:32px;line-height:1.4;color:#2C463E;margin:0;">You're <strong style="color:#06231C;">prototyping fast</strong> and the model isn't settled.</p></div>
+  </div>
+</section>
+
+<!-- 29 — WHEN TO PREFER RELATIONAL -->
+<section data-label="Prefer relational" data-speaker-notes="Prefer a relational database when you have heavily relational data with many-to-many relationships and complex JOINs. When multi-table ACID transactions are the norm, not the exception — MongoDB supports them, but they're not its design center. And when strong, enforced schemas and referential integrity are core requirements. Neither is better; plenty of systems use both." style="background:#F3F5F2;color:#13322A;font-family:'IBM Plex Sans',sans-serif;padding:90px 120px 84px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00684A;font-weight:500;margin:0 0 22px;">Choosing</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:68px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;color:#06231C;margin:0;">When to prefer relational</h2>
+  <div style="display:flex;flex-direction:column;gap:22px;margin-top:48px;">
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:32px 40px;display:flex;gap:26px;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">↦</span><p style="font-size:31px;line-height:1.38;color:#2C463E;margin:0;">Heavily relational data — <strong style="color:#06231C;">many-to-many</strong> relationships and complex JOINs.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:32px 40px;display:flex;gap:26px;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">↦</span><p style="font-size:31px;line-height:1.38;color:#2C463E;margin:0;">Multi-table <strong style="color:#06231C;">ACID transactions</strong> as the norm, not the exception.</p></div>
+    <div style="background:#FFFFFF;border:1px solid #E0E6E1;border-radius:16px;padding:32px 40px;display:flex;gap:26px;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;color:#00684A;font-size:28px;">↦</span><p style="font-size:31px;line-height:1.38;color:#2C463E;margin:0;">Strong, <strong style="color:#06231C;">enforced schemas</strong> and referential integrity are core.</p></div>
+  </div>
+  <p style="font-size:29px;color:#7A8B85;margin:auto 0 0;font-style:italic;">Neither is "better" — they optimize for different shapes of problem. Plenty of systems use both.</p>
+</section>
+
+<!-- 30 — RECAP -->
+<section data-label="Recap" data-speaker-notes="The whole deck in one screen. A database holds collections, collections hold documents. CRUD verbs mirror SQL. The aggregation pipeline groups and joins. Embed or reference is your big schema call — and query patterns drive the model. Next steps to go deeper: schema validation, transactions, replica sets, and sharding." style="background:#001E2B;color:#EAF1ED;font-family:'IBM Plex Sans',sans-serif;padding:96px 120px 88px;display:flex;flex-direction:column;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:0.2em;text-transform:uppercase;color:#00ED64;font-weight:500;margin-bottom:28px;">The core in one screen</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:74px;font-weight:600;line-height:1.04;letter-spacing:-0.02em;margin:0 0 48px;color:#FFFFFF;">Recap</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;flex:1;align-content:center;">
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">01</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">Database → collections → documents → fields.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">02</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">CRUD verbs mirror SQL — <span style="font-family:'JetBrains Mono',monospace;font-size:27px;">insert · find · update · delete</span>.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">03</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">The aggregation pipeline groups, computes, and joins.</p></div>
+    <div style="display:flex;gap:22px;align-items:baseline;border-bottom:1px solid #16382C;padding-bottom:22px;"><span style="font-family:'JetBrains Mono',monospace;color:#00ED64;font-size:26px;">04</span><p style="font-size:31px;color:#CFE0D8;margin:0;line-height:1.35;">Embed or reference — query patterns drive the model.</p></div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:25px;color:#5E7A70;margin-top:40px;">Go deeper → schema validation · transactions · replica sets · sharding</div>
+</section>
+
+</x-import>
+</x-dc>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+</html>
